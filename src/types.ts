@@ -28,6 +28,16 @@ export interface Score {
   metadata?: Record<string, unknown>;
 }
 
+export type Verdict = "pass" | "fail" | null;
+
+/** Label and accessibility, scored by a person. Component stays an automatic check. */
+export interface Wording {
+  label: Verdict;
+  accessibility: Verdict;
+  labelNotes: string | null;
+  accessibilityNotes: string | null;
+}
+
 export interface EvalResult {
   testCaseId: string;
   input: string;
@@ -39,9 +49,14 @@ export interface EvalResult {
   modelId: string;
   durationMs: number;
   error?: string;
-  /** Wording judgment: "pass", "fail", or null when nobody has scored it yet. */
-  score: "pass" | "fail" | null;
+  /**
+   * Rollup of label and accessibility. Pass when both pass, fail when either fails,
+   * null until one of those is true.
+   */
+  score: Verdict;
   notes: string | null;
+  /** Absent on older results. Derive it from `score` and `notes` until the next save. */
+  wording?: Wording;
 }
 
 export interface ScoredResult extends EvalResult {

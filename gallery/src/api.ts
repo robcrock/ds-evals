@@ -1,5 +1,5 @@
 import type { RunSource, RunSummary } from "../server/runs.ts";
-import type { ScoredResult } from "../../src/types.ts";
+import type { ScoredResult, Wording } from "../../src/types.ts";
 
 export type { RunSummary, ScoredResult };
 
@@ -14,7 +14,7 @@ export async function fetchRun(file: string): Promise<{ source: RunSource; resul
 export async function saveHumanScore(
   file: string,
   caseId: string,
-  update: Pick<ScoredResult, "score" | "notes">,
+  update: Wording,
 ): Promise<ScoredResult> {
   return request(`/api/runs/${encodeURIComponent(file)}/${encodeURIComponent(caseId)}`, {
     method: "PATCH",

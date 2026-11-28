@@ -99,7 +99,7 @@ function SpanBody({ result, id }: { result: ScoredResult; id: SpanId }) {
       return <p className="max-w-[65ch] text-sm text-pretty">No decision, so the gallery has no control to draw.</p>;
     }
     return (
-      <div className="text-foreground min-w-0 overflow-x-auto">
+      <div className="text-foreground min-w-0 overflow-x-auto [&_a]:max-w-full [&_a]:whitespace-normal! [&_button]:max-w-full [&_button]:whitespace-normal!">
         <DecisionPreview decision={result.decision} />
       </div>
     );
