@@ -61,6 +61,21 @@ test("writes a pass or a fail and trims notes", () => {
   assert.deepEqual(readdirSync(dirs.results), ["run.json"]);
 });
 
+test("a label miss fails the case and drops the note from a passing row", () => {
+  const dirs = setup(["run.json"]);
+  const updated = updateCase(dirs, "run.json", "tc-05", {
+    label: "fail",
+    accessibility: "pass",
+    labelNotes: "  The words do not name the delete.  ",
+    accessibilityNotes: "Kept only if this row fails.",
+  });
+  assert.equal(updated.score, "fail");
+  assert.equal(updated.notes, "The words do not name the delete.");
+  assert.equal(updated.wording?.label, "fail");
+  assert.equal(updated.wording?.accessibility, "pass");
+  assert.equal(updated.wording?.accessibilityNotes, "Kept only if this row fails.");
+});
+
 test("clears a score and turns blank notes into null", () => {
   const dirs = setup(["run.json"]);
   const updated = updateCase(dirs, "run.json", "tc-01", { score: null, notes: "   " });

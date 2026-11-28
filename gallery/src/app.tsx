@@ -99,7 +99,7 @@ export function App() {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable) return;
-      if (target.closest("[role=radiogroup]")) return;
+      if (target.closest("[role=radiogroup], [role=switch]")) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "[") {
         const next = visible[index - 1];

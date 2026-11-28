@@ -12,7 +12,7 @@ cp .env.example .env
 pnpm eval
 ```
 
-The run writes `evals/results/<timestamp>.json`. Schema, Component, and ForbiddenLabel are filled in automatically. Score wording pass or fail with `evals/rubric.md`, either in the gallery below or by filling in `score` (`"pass"` or `"fail"`) and `notes` by hand.
+The run writes `evals/results/<timestamp>.json`. Schema, Component, and ForbiddenLabel are filled in automatically. In the gallery, score label and accessibility on each case that has a decision. `score` is the rollup: `"pass"` when both pass, `"fail"` when either fails. The rubric is `evals/rubric.md`.
 
 `pnpm log` sends the newest results file to the Braintrust project `DS evals`. Set `BRAINTRUST_API_KEY` in `.env`. The project is created on the first log if it does not exist yet.
 
@@ -22,7 +22,7 @@ The run writes `evals/results/<timestamp>.json`. Schema, Component, and Forbidde
 pnpm gallery
 ```
 
-Opens a local page with one case at a time. The case is a trace: the prompt, the model reply, the parse, the rendered control, the checks, and the judgment. The first miss starts open. Mark the wording pass or fail under the trace to save it into that results file. Filter by failures, difficulty, or category, and switch runs with the picker.
+Opens a local page with one case at a time. The case is a trace: the prompt, the model reply, the parse, the rendered control, the checks, and the judgment. The first miss starts open. Under the trace, the same three rows appear on every case. Component is locked to the code check. Label and accessibility are switches: on is passed, off is failed. Filter by failures, difficulty, or category, and switch runs with the picker.
 
 Before your first `pnpm eval`, the gallery shows `gallery/fixtures/sample-results.json`, a read-only sample run.
 

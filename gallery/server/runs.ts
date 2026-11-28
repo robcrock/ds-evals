@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ScoredResult } from "../../src/types.ts";
+import type { ScoredResult, Verdict, Wording } from "../../src/types.ts";
+import { notesFromWording, rollupWording, wordingFromLegacy } from "../../src/wording.ts";
 
 export type RunSource = "results" | "fixture";
 
@@ -17,8 +18,9 @@ export interface RunDirs {
 }
 
 export interface CaseUpdate {
-  score: ScoredResult["score"];
+  score: Verdict;
   notes: string | null;
+  wording: Wording;
 }
 
 export class RunError extends Error {
@@ -61,6 +63,7 @@ export function updateCase(dirs: RunDirs, file: string, caseId: string, body: un
 
   target.score = update.score;
   target.notes = update.notes;
+  target.wording = update.wording;
 
   const temp = `${path}.${process.pid}.tmp`;
   writeFileSync(temp, JSON.stringify(results, null, 2));
@@ -70,18 +73,38 @@ export function updateCase(dirs: RunDirs, file: string, caseId: string, body: un
 
 export function parseUpdate(body: unknown): CaseUpdate {
   if (typeof body !== "object" || body === null) throw new RunError(400, "Body must be a JSON object.");
-  const { score, notes } = body as Record<string, unknown>;
+  const record = body as Record<string, unknown>;
+  if ("label" in record || "accessibility" in record) return parseAxes(record);
+  return parseLegacy(record);
+}
 
-  if (score !== "pass" && score !== "fail" && score !== null) {
-    throw new RunError(400, 'score must be "pass", "fail", or null.');
-  }
-  if (notes !== null && typeof notes !== "string") throw new RunError(400, "notes must be a string or null.");
-  if (typeof notes === "string" && notes.length > MAX_NOTES) {
-    throw new RunError(400, `notes must be at most ${MAX_NOTES} characters.`);
-  }
+function parseLegacy(body: Record<string, unknown>): CaseUpdate {
+  const score = parseVerdict(body.score, "score");
+  const notes = parseNotes(body.notes, "notes");
+  return { score, notes, wording: wordingFromLegacy(score, notes) };
+}
 
-  const trimmed = typeof notes === "string" ? notes.trim() : null;
-  return { score, notes: trimmed ? trimmed : null };
+function parseAxes(body: Record<string, unknown>): CaseUpdate {
+  const wording: Wording = {
+    label: parseVerdict(body.label, "label"),
+    accessibility: parseVerdict(body.accessibility, "accessibility"),
+    labelNotes: parseNotes(body.labelNotes, "labelNotes"),
+    accessibilityNotes: parseNotes(body.accessibilityNotes, "accessibilityNotes"),
+  };
+  return { wording, score: rollupWording(wording), notes: notesFromWording(wording) };
+}
+
+function parseVerdict(value: unknown, name: string): Verdict {
+  if (value === "pass" || value === "fail" || value === null) return value;
+  throw new RunError(400, `${name} must be "pass", "fail", or null.`);
+}
+
+function parseNotes(value: unknown, name: string): string | null {
+  if (value === null) return null;
+  if (typeof value !== "string") throw new RunError(400, `${name} must be a string or null.`);
+  if (value.length > MAX_NOTES) throw new RunError(400, `${name} must be at most ${MAX_NOTES} characters.`);
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 function locate(dirs: RunDirs, file: string): RunSource {

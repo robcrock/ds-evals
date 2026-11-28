@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import type { ScoredResult } from "../api.ts";
 import { CaseIdentity } from "./case-card.tsx";
 import { CaseTrace } from "./case-trace.tsx";
-import { ScoreEditor } from "./score-editor.tsx";
+import { ScoreCard } from "./score-card.tsx";
 
 const stepButton =
   "inline-flex min-h-11 items-center rounded-md border px-3 text-sm transition-[background-color,transform] duration-150 ease-out hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
@@ -37,7 +37,7 @@ export function CaseStudy(props: Study) {
             <Pager {...props} />
           </div>
           <CaseTrace key={`${result.testCaseId}:${result.modelId}:${result.durationMs}:${result.response.length}`} result={result} />
-          <ScoreEditor file={props.file ?? ""} result={result} readOnly={props.readOnly} onSaved={props.replace} className="flex flex-col gap-4" />
+          <ScoreCard file={props.file ?? ""} result={result} readOnly={props.readOnly} onSaved={props.replace} />
         </article>
       ) : null}
     </div>
